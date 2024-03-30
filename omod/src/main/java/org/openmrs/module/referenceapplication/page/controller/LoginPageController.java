@@ -33,6 +33,7 @@ import org.openmrs.ui.framework.UiUtils;
 import org.openmrs.ui.framework.annotation.SpringBean;
 import org.openmrs.ui.framework.page.PageModel;
 import org.openmrs.ui.framework.page.PageRequest;
+import org.openmrs.util.PrivilegeConstants;
 import org.openmrs.web.user.CurrentUsers;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -150,9 +151,10 @@ public class LoginPageController {
 	}
 	
 	private boolean isLocationUserPropertyAvailable(AdministrationService administrationService) {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_GLOBAL_PROPERTIES);
 		String locationUserPropertyName = administrationService
 		        .getGlobalProperty(ReferenceApplicationConstants.LOCATION_USER_PROPERTY_NAME);
-		
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_GLOBAL_PROPERTIES);
 		return StringUtils.isNotBlank(locationUserPropertyName);
 	}
 	
@@ -376,8 +378,10 @@ public class LoginPageController {
 	}
 	
 	private List<Location> getUserLocations(AdministrationService adminService, LocationService locationService) {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_GLOBAL_PROPERTIES);
 		String locationUserPropertyName = adminService
 		        .getGlobalProperty(ReferenceApplicationConstants.LOCATION_USER_PROPERTY_NAME);
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_GLOBAL_PROPERTIES);
 		List<Location> locations = new ArrayList();
 		String locationUuids = Context.getAuthenticatedUser().getUserProperty(locationUserPropertyName);
 		if (StringUtils.isNotBlank(locationUuids)) {
